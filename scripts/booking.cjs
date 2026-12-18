@@ -28,6 +28,10 @@ const assert=require('node:assert/strict');
     const url=page.url();
     const slot=await page.locator('[name=slot]').first().inputValue();
     const mb_ticket=await page.inputValue('[name=mb_ticket]');
+    for(const form of [{slot,mb_ticket:'invalid'},{slot:'25:00',mb_ticket},{slot:slot+'x',mb_ticket}]){
+        const invalid=await page.request.post(url,{form});
+        assert.match(await invalid.text(),/Booking unsuccessful/);
+    }
     await page.locator('[name=slot]').first().check();
     await page.click('.reserve button');
     await page.waitForSelector('.receipt');

@@ -1,12 +1,20 @@
 <?php
 defined('ABSPATH') || exit;
 
+// Reject malformed values instead of turning them into another valid choice.
+function mb_input($source,$key,$pattern){
+    $raw=$source[$key]??null;
+    if(!is_string($raw)) return '';
+    $value=wp_unslash($raw);
+    return preg_match($pattern,$value) ? $value : '';
+}
+
 function mb_slots($worker,$date){
     global $easy_ea_app;
     $schedule=get_option('mb_schedule');
     $today=current_datetime();
     $day=DateTimeImmutable::createFromFormat('!Y-m-d',$date,wp_timezone());
-    if(!$worker || !$schedule || !$easy_ea_app || !$day || $day->format('Y-m-d')!==$date ||
+    if(!$worker || !$date || !$schedule || !$easy_ea_app || !$day || $day->format('Y-m-d')!==$date ||
         $date<$today->format('Y-m-d') || $date>$today->modify('+30 days')->format('Y-m-d')) return [];
     $logic=$easy_ea_app->get_container()['logic'];
     $slots=$logic->get_open_slots($schedule['location'],$schedule['service'],$worker,$date);
@@ -43,26 +51,27 @@ function mb_reserve($doctor,$date,$time){
 // Handle submission before rendering so Elementor cannot repeat a write.
 add_action('template_redirect',function(){
     if(!is_page('book-appointment') || $_SERVER['REQUEST_METHOD']!=='POST') return;
-    $slug=sanitize_key($_GET['doctor']??'');
-    $date=sanitize_text_field($_GET['visit']??'');
+    $slug=mb_input($_GET,'doctor','/^[a-z0-9%-]+$/D');
+    $date=mb_input($_GET,'visit','/^\d{4}-\d{2}-\d{2}$/D');
     $doctor=mb_directory()[$slug]??null;
-    $nonce=sanitize_text_field($_POST['mb_ticket']??'');
+    $nonce=mb_input($_POST,'mb_ticket','/^[a-zA-Z0-9]{10}$/D');
     $id=0;
     if($doctor && wp_verify_nonce($nonce,"reserve-$slug-$date")){
-        $id=mb_reserve($doctor,$date,sanitize_text_field($_POST['slot']??''));
+        $id=mb_reserve($doctor,$date,mb_input($_POST,'slot','/^\d{2}:\d{2}$/D'));
     }
     $GLOBALS['mb_booking_result']=$id;
+    if($id) $GLOBALS['mb_booked_time']=mb_input($_POST,'slot','/^\d{2}:\d{2}$/D');
 });
 
 function mb_booking(){
     $team=array_filter(mb_directory(),fn($d)=>get_post_meta($d[9],'mb_worker',true));
-    $slug=sanitize_key($_GET['doctor']??'');
-    $date=sanitize_text_field($_GET['visit']??'');
+    $slug=mb_input($_GET,'doctor','/^[a-z0-9%-]+$/D');
+    $date=mb_input($_GET,'visit','/^\d{4}-\d{2}-\d{2}$/D');
     $selected=$team[$slug]??null;
     $today=current_datetime();
     $result=$GLOBALS['mb_booking_result']??null;
     if($result){
-        echo '<div class="receipt" role="status"><h3>Appointment confirmed · #'.(int)$result.'</h3><p>Dr. '.$selected[0].' · '.esc_html($date.' '.$_POST['slot']).' IST · ₹'.$selected[7].'</p>Demo Visitor · MediBook Clinic, Pune</div>';
+        echo '<div class="receipt" role="status"><h3>Appointment confirmed · #'.(int)$result.'</h3><p>Dr. '.$selected[0].' · '.esc_html($date.' '.$GLOBALS['mb_booked_time']).' IST · ₹'.$selected[7].'</p>Demo Visitor · MediBook Clinic, Pune</div>';
         echo !empty($GLOBALS['mb_captured']) ? '<p>Confirmation saved to the local test inbox.</p>' : '<p>Local email capture failed. Your booking is still confirmed.</p>';
         echo '<a href="'.esc_url(get_permalink()).'">Book another visit →</a>';
         return;

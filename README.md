@@ -85,6 +85,8 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 [WP Mail SMTP Free 4.11.0](docs/plugins/wp-mail-smtp.md) sends confirmed booking messages through a local-only SMTP capture process. Look in `.local/inbox` for .eml files. No external emails are sent. See [mail.php](wordpress/wp-content/plugins/medibook-clinic/mail.php) for the mb_confirmed listener and transport guard.
 
+See the [security and compatibility review](docs/REVIEW.md) for validation, permissions, debugging and the limits of the public reservation lock.
+
 ## Test and publish
 
 With Node.js and Chrome installed, run the optional development checks from the repository root.

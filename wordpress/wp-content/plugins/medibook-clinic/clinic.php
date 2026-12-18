@@ -25,7 +25,7 @@ function mb_directory(){
     static $rows;
     if (isset($rows)) return $rows;
     $rows=[];
-    $pages=get_posts(['post_type'=>'page','numberposts'=>-1,'meta_key'=>'mb_doctor','meta_value'=>'1','orderby'=>'title','order'=>'ASC']);
+    $pages=get_posts(['post_type'=>'page','post_status'=>'publish','has_password'=>false,'numberposts'=>-1,'meta_key'=>'mb_doctor','meta_value'=>'1','orderby'=>'title','order'=>'ASC']);
     foreach ($pages as $page) {
         $id=$page->ID;
         $read=fn($key)=>esc_html((string)get_post_meta($id,'mb_'.$key,true));

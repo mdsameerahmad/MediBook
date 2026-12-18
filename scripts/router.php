@@ -1,6 +1,6 @@
 <?php
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
-if (preg_match('~(?:^|/)\.|wp-config|\\\\~i', $path)) {
+if (preg_match('~^/(?:scripts|docs|start-local[.]ps1)(?:/|$)~i',$path) || preg_match('~(?:^|/)\.|wp-config|\\\\~i', $path)) {
     http_response_code(403);
     exit;
 }
