@@ -4,7 +4,7 @@ MediBook is a fictional outpatient clinic for a WordPress developer interview. V
 
 ## Run locally on Windows
 
-1. Clone the project into its own folder. Use PowerShell 7 with Git, Windows curl and tar available. The tested runtime is SiteForge PHP 8.4.22 with mysqli, GD, mbstring, ZIP, OpenSSL and OPcache, plus MySQL 8.4.13. See the first lines of [start-local.ps1](start-local.ps1) for the executable paths. Adjust them for another installation. Reserve loopback ports 8088 and 3318. The PHP development server handles routing, so no shared Apache configuration or XAMPP installation is needed.
+1. Clone the project into its own folder. Use PowerShell 7 with Git, Windows curl and tar available. The tested runtime is SiteForge PHP 8.4.22 with mysqli, GD, mbstring, ZIP, OpenSSL and OPcache, plus MySQL 8.4.13. See the first lines of [start-local.ps1](start-local.ps1) for the executable paths. Adjust them for another installation. Reserve loopback ports 8088, 3318 and 10258. The PHP development server handles routing, so no shared Apache configuration or XAMPP installation is needed.
 2. From the repository root run `pwsh -File .\start-local.ps1`. The first launch downloads WordPress 7.2 and Elementor Free 4.4.3, initializes a separate MySQL data directory in `.local/db`, provisions a database user limited to `medibook_db`, generates configuration and creates the demo pages. Allow time for the initial downloads. Repeat the same command after restarting Windows.
 3. Open [the homepage](http://127.0.0.1:8088/) or [WordPress Admin](http://127.0.0.1:8088/wp-admin/). The generated login is in `.local/admin.txt`. The private database administrator password is in `.local/root.txt`. Keep these files local and restrict filesystem access. The web root is only `wordpress/`. Never expose this development server to the network.
 4. Confirm Settings → Reading uses Home, Permalinks uses Post name, and Appearance shows MediBook. The site uses Asia/Kolkata time. Scheduled WP-Cron requests are disabled for local development. The launcher starts hidden processes and leaves them running. They stop with Windows. Keep the data directory and configuration together across restarts.
@@ -61,7 +61,7 @@ For example, `[medibook section="departments"]` outputs specialty links. Home al
 | wp_postmeta | Page ID in post_id links a page to its Elementor layout and builder flags |
 | wp_options | Site URL, permalinks, active theme and plugins, front page ID and medibook_seeded flag |
 | wp_users and wp_usermeta | WordPress administrator account and capabilities |
-| wp_terms, wp_term_taxonomy and wp_term_relationships | Standard taxonomy infrastructure, unused for the static department roster |
+| wp_terms, wp_term_taxonomy and wp_term_relationships | Standard taxonomy infrastructure, unused for the ACF department grouping |
 | wp_comments and wp_commentmeta | Core discussion storage. Testimonials are fixed fictional copy |
 
 The seed uses `wp_insert_post()`, `update_post_meta()` and `update_option()`. This read-only query helps explain the relationship between a page and its document.
@@ -81,9 +81,9 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 - [Easy Appointments Free 4.0.7](docs/plugins/easy-appointments.md) provides worker schedules, slot lookup and reservation management. The clinic plugin uses a worker lock and checks availability again on POST. Open Appointments in admin to review or cancel a booking. Rerun start-local.ps1 after adding a doctor to provision their schedule.
 
-### Deferred integrations
+### Local confirmation emails
 
-WP Mail SMTP is planned for authenticated delivery of confirmation emails through WordPress mail. Mail delivery is pending.
+[WP Mail SMTP Free 4.11.0](docs/plugins/wp-mail-smtp.md) sends confirmed booking messages through a local-only SMTP capture process. Look in `.local/inbox` for .eml files. No external emails are sent. See [mail.php](wordpress/wp-content/plugins/medibook-clinic/mail.php) for the mb_confirmed listener and transport guard.
 
 ## Test and publish
 
@@ -92,9 +92,10 @@ With Node.js and Chrome installed, run the optional development checks from the 
 ```powershell
 npm install --prefix .local playwright-core@1.66.1
 node scripts/test.cjs
+node scripts/booking.cjs
 ```
 
-The browser follows internal page URLs, checks HTTP status, Elementor widgets, headings, horizontal overflow, mobile menu interaction, FAQ clicks and browser errors. It visits all nine pages at 1440 and 390 pixels, plus Home at 768 and 1024. Inspect screenshots and PHP logs under .local. Check the authenticated editor separately via Pages → Home → Edit with Elementor.
+The booking check creates one synthetic reservation. Cancel it in Appointments after checking the matching email. The site test follows internal page URLs, checks HTTP status, Elementor widgets, headings, horizontal overflow, mobile menu interaction, FAQ clicks and browser errors. It visits all nine pages at 1440 and 390 pixels, plus Home at 768 and 1024. Inspect screenshots and PHP logs under .local. Check the authenticated editor separately via Pages → Home → Edit with Elementor.
 
 Before each change, inspect `git status -sb`, `git remote -v` and `git fetch origin`. Reconcile upstream commits before publishing. For example, after testing a theme change run the following commands.
 
@@ -120,4 +121,4 @@ Compare both hashes. If GitHub reports 403, check the account's write access to 
 
 **How would you avoid double booking?** Recheck availability on the server and make reservation creation atomic. Test two simultaneous requests for the same slot before enabling reservations. A disabled button alone cannot protect a shared resource.
 
-**What remains outside Phase 1?** Scheduling, duplicate protection and confirmations are included in Phase 2. The local demo has no infrastructure for handling real patient information.
+**What are the limits of the demo?** Scheduling, duplicate protection and confirmations are included in Phase 2. The local demo has no infrastructure for handling real patient information.

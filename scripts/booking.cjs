@@ -2,6 +2,9 @@
 const {chromium}=require('../.local/node_modules/playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
+ const fs=require('node:fs');
+ const inbox=()=>fs.readdirSync('.local/inbox').filter(f=>f.endsWith('.eml'));
+ const before=inbox();
  const browser=await chromium.launch({channel:'chrome'});
  try{
     const page=await browser.newPage({viewport:{width:390,height:850}});
@@ -28,12 +31,20 @@ const assert=require('node:assert/strict');
     await page.locator('[name=slot]').first().check();
     await page.click('.reserve button');
     await page.waitForSelector('.receipt');
-    console.log(await page.innerText('.receipt'));
+    const receipt=await page.innerText('.receipt');
+    console.log(receipt);
+    assert(await page.getByText('Confirmation saved to the local test inbox.').isVisible());
     const retry=await page.request.post(url,{form:{slot,mb_ticket}});
     assert.match(await retry.text(),/Booking unsuccessful/);
     await page.goto(url);
     assert.equal(await page.locator('[name=slot][value="'+slot+'"]').count(),0);
     assert.deepEqual(errors,[]);
+    const files=inbox().filter(file=>!before.includes(file));
+    assert.equal(files.length,1);
+    const mail=fs.readFileSync('.local/inbox/'+files[0],'utf8');
+    assert(mail.includes(receipt.match(/#\d+/)[0]));
+    assert(mail.includes('visitor@medibook.example'));
+    console.log('One local confirmation matched the booking');
     console.log('Closed day, confirmation, duplicate rejection and slot removal passed');
  }finally{await browser.close()}
 })();

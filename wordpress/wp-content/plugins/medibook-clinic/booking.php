@@ -63,6 +63,7 @@ function mb_booking(){
     $result=$GLOBALS['mb_booking_result']??null;
     if($result){
         echo '<div class="receipt" role="status"><h3>Appointment confirmed · #'.(int)$result.'</h3><p>Dr. '.$selected[0].' · '.esc_html($date.' '.$_POST['slot']).' IST · ₹'.$selected[7].'</p>Demo Visitor · MediBook Clinic, Pune</div>';
+        echo !empty($GLOBALS['mb_captured']) ? '<p>Confirmation saved to the local test inbox.</p>' : '<p>Local email capture failed. Your booking is still confirmed.</p>';
         echo '<a href="'.esc_url(get_permalink()).'">Book another visit →</a>';
         return;
     }

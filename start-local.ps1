@@ -14,6 +14,10 @@ if (!(Test-Path wordpress/wp-load.php)) {Expand-Dependency https://wordpress.org
 if (!(Test-Path wordpress/wp-content/plugins/elementor/elementor.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/elementor.4.4.3.zip el wordpress/wp-content/plugins}
 if (!(Test-Path wordpress/wp-content/plugins/advanced-custom-fields/acf.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.13.1.zip acf wordpress/wp-content/plugins}
 if (!(Test-Path wordpress/wp-content/plugins/easy-appointments/main.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/easy-appointments.4.0.7.zip ea wordpress/wp-content/plugins}
+if (!(Test-Path wordpress/wp-content/plugins/wp-mail-smtp/wp_mail_smtp.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/wp-mail-smtp.4.11.0.zip smtp wordpress/wp-content/plugins}
+if (!(Get-NetTCPConnection -LocalPort 10258 -State Listen -ErrorAction SilentlyContinue)) {
+    Start-Process $php -ArgumentList 'scripts/inbox.php' -WindowStyle Hidden -RedirectStandardError .local/inbox.log
+}
 $db="--datadir=""$PSScriptRoot\.local\db"""
 if (!(Test-Path .local/db)) {
     Start-Process $mysql -ArgumentList "--no-defaults $db --initialize-insecure" -WindowStyle Hidden -Wait
