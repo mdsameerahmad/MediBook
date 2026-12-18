@@ -41,7 +41,7 @@ function mb_examples(){
     ];
 }
 function mb_book(){
-    return '<a class="btn" href="'.mb_url('book-appointment').'">'.mb_icon('date').' Book Appointment</a>';
+    return '<a class="btn" href="'.esc_url(add_query_arg(get_post_meta(get_queried_object_id(),'mb_doctor',true) ? ['doctor'=>get_post_field('post_name',get_queried_object_id())] : [],home_url('/book-appointment/'))).'">'.mb_icon('date').' Book Appointment</a>';
 }
 add_shortcode('medibook',function($args){
     $part = $args['section'] ?? '';

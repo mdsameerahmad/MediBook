@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
  heading:document.querySelector('h1')?.textContent,
  extra:document.documentElement.scrollWidth-innerWidth,
  widgets:document.querySelectorAll('.elementor-widget-shortcode').length,
- links:[...document.querySelectorAll('a')].map(a=>a.href.split('#')[0])
+ links:[...document.querySelectorAll('a')].map(a=>a.href.split(/[?#]/)[0])
  }));
  console.log(width,url,facts.heading,facts.extra,facts.widgets);
  if(!facts.heading||facts.extra>0||!facts.widgets)errors.push(url+' layout');

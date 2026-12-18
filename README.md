@@ -1,6 +1,6 @@
 # MediBook — Doctor Appointment Booking Website
 
-MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Phase 2 adds administrator-managed doctor profiles and department groups. The booking page explains the intended journey and clearly states that reservations are unavailable. No patient forms or appointment records exist.
+MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Phase 2 adds administrator-managed doctor profiles and department groups. Book a confirmed demo appointment using a fixed fictional identity. No visitor details are requested.
 
 ## Run locally on Windows
 
@@ -18,7 +18,7 @@ MediBook is a fictional outpatient clinic for a WordPress developer interview. V
 | Departments | Three specialty summaries with anchor links from Home and links to matching doctors |
 | Doctors | Responsive roster of three fictional specialists |
 | Individual profiles | Claire Bennett, Daniel Reed and Maya Shah each have a WordPress page with qualifications, experience, consultation fee and booking link |
-| Book Appointment | Informational steps and unavailable state. No simulated success |
+| Book Appointment | Choose a doctor, date and open time, then receive a database-backed confirmation |
 | Contact Us | Fictional address, hours, phone and reserved example email domain |
 
 The five stock photos show models. Sources on Pexels are [consultation](https://www.pexels.com/photo/5215017/), [clinic](https://www.pexels.com/photo/5214958/), [cardiology](https://www.pexels.com/photo/5215024/), [pediatrics](https://www.pexels.com/photo/8460094/) and [dermatology](https://www.pexels.com/photo/8376277/).
@@ -79,9 +79,11 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 - [Advanced Custom Fields Free 6.8.13.1](docs/plugins/advanced-custom-fields.md) supplies editable doctor fields in Pages. The custom [MediBook Clinic plugin](wordpress/wp-content/plugins/medibook-clinic/clinic.php) registers the field group, loads the directory and renders ordinary profile pages. Run start-local.ps1 to apply the one-time data migration.
 
+- [Easy Appointments Free 4.0.7](docs/plugins/easy-appointments.md) provides worker schedules, slot lookup and reservation management. The clinic plugin uses a worker lock and checks availability again on POST. Open Appointments in admin to review or cancel a booking. Rerun start-local.ps1 after adding a doctor to provision their schedule.
+
 ### Deferred integrations
 
-Easy Appointments is planned for service schedules, reservation management and slot conflict checks. WP Mail SMTP is planned for authenticated delivery of confirmation emails through WordPress mail. None is installed or tested. Add individual guides under docs/plugins when each is implemented. Verify free edition capabilities and concurrency behavior at that stage.
+WP Mail SMTP is planned for authenticated delivery of confirmation emails through WordPress mail. Mail delivery is pending.
 
 ## Test and publish
 
@@ -118,4 +120,4 @@ Compare both hashes. If GitHub reports 403, check the account's write access to 
 
 **How would you avoid double booking?** Recheck availability on the server and make reservation creation atomic. Test two simultaneous requests for the same slot before enabling reservations. A disabled button alone cannot protect a shared resource.
 
-**What remains outside Phase 1?** Live availability, duplicate prevention, reservations, confirmations and mail delivery. The local demo has no infrastructure for handling real patient information.
+**What remains outside Phase 1?** Scheduling, duplicate protection and confirmations are included in Phase 2. The local demo has no infrastructure for handling real patient information.

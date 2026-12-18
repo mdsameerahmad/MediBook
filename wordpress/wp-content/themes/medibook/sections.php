@@ -39,14 +39,15 @@ if (!$about) [$name,$dept,$photo,$icon,$degree,$years,$desc]=$team[$part]; ?>
 <div class="cards"><?php foreach(['Specialist consultations'=>'Discuss a concern one-on-one with a doctor in the relevant department.','Preventive checkups'=>'Review routine health checks for your age and family history.','Follow-up visits'=>'Meet your doctor again to review progress and discuss next steps.'] as $title=>$copy): ?>
 <div><h3><?= $title ?></h3><p><?= $copy ?></p></div><?php endforeach; ?></div>
 <?php elseif ($part==='process'): ?>
+<?php if(is_page('book-appointment') && function_exists('mb_booking')): mb_booking(); else: ?>
 <ol class="cards"><li>Choose a department</li><li>Pick your doctor</li><li>Select a time and confirm</li></ol>
-<p>Online scheduling is coming soon. This demo accepts no reservations or patient details.</p>
-<a href="<?= mb_url('doctors') ?>">Browse doctors →</a>
+<p>Reserve a demo visit up to 30 days ahead. No personal information is needed.</p>
+<a href="<?= mb_url('doctors') ?>">Browse doctors →</a><?php endif; ?>
 <?php elseif ($part==='stories'): ?>
 <p>Fictional testimonials for this portfolio demo</p>
 <div class="cards"><?php foreach(['Asha'=>'I found a heart specialist and checked the consultation fee in a minute.','Neil'=>'Our pediatrician took time to answer my daughter’s questions first.','Riya'=>'I knew where to go and what to bring before I left home.'] as $who=>$quote): ?><blockquote>“<?= $quote ?>”<br><b>— <?= $who ?></b></blockquote><?php endforeach; ?></div>
 <?php elseif ($part==='faq'): ?>
-<?php foreach(['Can I book a visit here?'=>'Online booking is unavailable in this demo. No appointment can be reserved.','Where can I see consultation fees?'=>'Open Doctors and select a profile to see the consultation fee and qualifications.','Is the clinic open on weekends?'=>'Our example schedule includes Saturdays from 9 am to 6 pm. Sundays are closed.'] as $q=>$answer): ?>
+<?php foreach(['Can I book a visit here?'=>'Yes. Choose a doctor, date and available time on Book Appointment. All reservations are fictional.','Where can I see consultation fees?'=>'Open Doctors and select a profile to see the consultation fee and qualifications.','Is the clinic open on weekends?'=>'Our example schedule includes Saturdays from 9 am to 6 pm. Sundays are closed.'] as $q=>$answer): ?>
 <details><summary><?= $q ?></summary><p><?= $answer ?></p></details><?php endforeach; ?>
 <?php elseif ($part==='contact'): ?>
 <div class="wrap block"><small>Fictional clinic details</small><h2>Contact our team</h2><div class="cards">

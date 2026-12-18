@@ -5,6 +5,7 @@
  * Version: 2.0
  */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/booking.php';
 add_action('acf/init',function(){
     $fields=[];
     foreach (['doctor'=>'true_false','department'=>'text','qualifications'=>'text','experience'=>'number','fee'=>'number','focus'=>'text'] as $key=>$type) {

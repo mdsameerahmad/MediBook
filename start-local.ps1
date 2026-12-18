@@ -13,6 +13,7 @@ function Expand-Dependency($url,$name,$dest) {
 if (!(Test-Path wordpress/wp-load.php)) {Expand-Dependency https://wordpress.org/wordpress-7.2.zip wp .}
 if (!(Test-Path wordpress/wp-content/plugins/elementor/elementor.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/elementor.4.4.3.zip el wordpress/wp-content/plugins}
 if (!(Test-Path wordpress/wp-content/plugins/advanced-custom-fields/acf.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.13.1.zip acf wordpress/wp-content/plugins}
+if (!(Test-Path wordpress/wp-content/plugins/easy-appointments/main.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/easy-appointments.4.0.7.zip ea wordpress/wp-content/plugins}
 $db="--datadir=""$PSScriptRoot\.local\db"""
 if (!(Test-Path .local/db)) {
     Start-Process $mysql -ArgumentList "--no-defaults $db --initialize-insecure" -WindowStyle Hidden -Wait
