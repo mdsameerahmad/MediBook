@@ -4,7 +4,7 @@ This plugin provides the scheduling engine and the WordPress Appointments dashbo
 
 ## Setup
 
-Run start-local.ps1. scripts/clinic.php activates easy-appointments/main.php. scripts/schedule.php adds a clinic and a 30-minute Consultation service, then links each published doctor to a staff record. Run the launcher again after adding a doctor. Existing worker schedules are preserved. If renaming a profile, also rename the corresponding worker in Appointments. The ACF fee is copied into each new reservation and overrides the default service price.
+Run start-local.ps1. scripts/clinic.php activates easy-appointments/main.php. scripts/schedule.php adds a clinic and a 30-minute Consultation service, then links each published doctor to a staff record. Publish the doctor page as an administrator. The acf/save_post and wp_after_insert_post hooks call mb_provision_doctor in scheduling.php. It checks manage_options, edit_post, publication and the doctor flag. Under a per-page lock it checks the mapping again and creates the worker, connection and page metadata in a single transaction. Edit availability in Appointments → Connections without restarting. Existing worker schedules are preserved. If renaming a profile, also rename the corresponding worker in Appointments. The ACF fee is copied into each new reservation and overrides the default service price.
 
 The default schedule runs Monday through Saturday from 09:00 to 18:00 IST with one seat. Adjust hours in Appointments → Connections. Keep the time format at 00-24 and use a single service per doctor. The public booking window extends 30 days from today.
 
@@ -14,7 +14,7 @@ The default schedule runs Monday through Saturday from 09:00 to 18:00 IST with o
 - wp_ea_locations, wp_ea_services, wp_ea_staff and wp_ea_connections define the schedule. wp_ea_options holds plugin preferences. wp_ea_appointments holds location, worker, service, start/end dates and times, price, status and a synthetic visitor identity.
 - The Elementor Shortcode widget runs [medibook section="process"]. The theme calls mb_booking on Book Appointment. Doctor and date travel by GET, so availability is shareable. A profile link preselects a doctor.
 - The form posts a radio selection and a WordPress nonce bound to doctor and date. template_redirect processes it before rendering. mb_reserve obtains a MySQL advisory lock per worker, rechecks EALogic::get_open_slots, inserts the confirmed row using wpdb and releases the lock in finally. The mb_confirmed action fires after the insert. The receipt uses the actual database ID.
-- This adapter uses internal APIs and writes the plugin table directly. Retest before changing plugin versions. The lock serializes MediBook submissions only. Manual admin writes and other plugin endpoints do not acquire it. Keep administrative overrides separate from public booking tests.
+- This adapter uses internal APIs and writes the plugin table directly. Retest before changing plugin versions. The reservation lock serializes MediBook submissions only. Manual admin writes and other plugin endpoints do not acquire it. Keep administrative overrides separate from public booking tests.
 
 ## Demonstration and verification
 

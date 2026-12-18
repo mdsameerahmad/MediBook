@@ -79,7 +79,7 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 - [Advanced Custom Fields Free 6.8.13.1](docs/plugins/advanced-custom-fields.md) supplies editable doctor fields in Pages. The custom [MediBook Clinic plugin](wordpress/wp-content/plugins/medibook-clinic/clinic.php) registers the field group, loads the directory and renders ordinary profile pages. Run start-local.ps1 to apply the one-time data migration.
 
-- [Easy Appointments Free 4.0.7](docs/plugins/easy-appointments.md) provides worker schedules, slot lookup and reservation management. The clinic plugin uses a worker lock and checks availability again on POST. Open Appointments in admin to review or cancel a booking. Rerun start-local.ps1 after adding a doctor to provision their schedule.
+- [Easy Appointments Free 4.0.7](docs/plugins/easy-appointments.md) provides worker schedules, slot lookup and reservation management. The clinic plugin uses a worker lock and checks availability again on POST. Open Appointments in admin to review or cancel a booking. Publish a doctor page as an administrator. The clinic plugin creates a worker and a default schedule on save. Adjust hours under Appointments → Connections. Existing schedules survive subsequent profile edits.
 
 ### Local confirmation emails
 

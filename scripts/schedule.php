@@ -10,17 +10,7 @@ if(!get_option('mb_schedule')){
     $service=mb_seed_row('services',['name'=>'Consultation','sequence'=>1,'duration'=>30,'slot_step'=>30,'price'=>800]);
     update_option('mb_schedule',compact('location','service'));
 }
-foreach(mb_directory() as $doctor){
-    $id=$doctor[9];
-    if(get_post_meta($id,'mb_worker',true)) continue;
-    $worker=mb_seed_row('staff',['name'=>get_the_title($id),'email'=>"doctor$id@medibook.example"]);
-    mb_seed_row('connections',get_option('mb_schedule')+[
-        'worker'=>$worker,'slot_count'=>1,'day_of_week'=>'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
-        'time_from'=>'09:00','time_to'=>'18:00','day_from'=>current_time('Y-m-d'),'day_to'=>'2099-12-31',
-        'is_working'=>1,'repeat_week'=>1,'group_id'=>$worker
-    ]);
-    update_post_meta($id,'mb_worker',$worker);
-}
+foreach(mb_directory() as $doctor) mb_provision_doctor($doctor[9]);
 foreach(['home','book-appointment'] as $slug){
     $id=get_page_by_path($slug)->ID;
     $before=$slug==='home'?'How booking will work':'Online booking is currently unavailable';

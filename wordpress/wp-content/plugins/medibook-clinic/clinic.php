@@ -7,6 +7,7 @@
 defined('ABSPATH') || exit;
 require_once __DIR__.'/booking.php';
 require_once __DIR__.'/mail.php';
+require_once __DIR__.'/scheduling.php';
 add_action('acf/init',function(){
     $fields=[];
     foreach (['doctor'=>'true_false','department'=>'text','qualifications'=>'text','experience'=>'number','fee'=>'number','focus'=>'text'] as $key=>$type) {
