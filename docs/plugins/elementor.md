@@ -21,3 +21,9 @@ The free edition provides responsive Flexbox Containers, Heading and Shortcode w
 ## Troubleshooting
 
 If a section shows raw shortcode text, check the active theme and exact shortcode spelling. For stale styles use Elementor's tools to clear generated files and data, then reload. If the editor cannot preview a page, check the permalink, localhost port, PHP log and browser console. The PHP development server handles one request at a time, so admin requests may queue behind frontend requests.
+
+## Interview questions
+
+**Why retain the_content in index.php?** Elementor uses the content pipeline to render its saved tree. Bypassing it could return the fallback content instead.
+
+**What survives a clean checkout?** The versioned seed recreates the starting tree. The database holds subsequent edits. See [pages.php](../../scripts/pages.php) and [the theme callback](../../wordpress/wp-content/themes/medibook/functions.php).

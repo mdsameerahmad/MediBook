@@ -1,11 +1,26 @@
 # MediBook — Doctor Appointment Booking Website
 
-MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Phase 2 adds administrator-managed doctor profiles and department groups. Book a confirmed demo appointment using a fixed fictional identity. No visitor details are requested.
+MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Administrators manage doctor profiles and department groups in WordPress. Book a confirmed demo appointment using a fixed fictional identity. No visitor details are requested.
+
+## Study path
+
+1. Rehearse the [five-minute demonstration](DEMO_SCRIPT.md) and its one-minute architecture summary.
+2. Follow the [custom clinic plugin walkthrough](docs/plugins/medibook-clinic.md) from profile publication to confirmation.
+3. Review the [61-function reference](docs/WORDPRESS_FUNCTIONS.md) alongside the source.
+4. Practice [48 interview questions](INTERVIEW_PREPARATION.md). Compare the [performance report](docs/PERFORMANCE.md) and [security review](docs/REVIEW.md) with the implementation.
+
+Repository [mdsameerahmad/MediBook](https://github.com/mdsameerahmad/MediBook) tracks main. Use a dedicated checkout. The Git history contains the setup, custom code and documentation. Local bookings, passwords and editor changes do not travel with a clone.
 
 ## Run locally on Windows
 
-1. Clone the project into its own folder. Use PowerShell 7 with Git, Windows curl and tar available. The tested runtime is SiteForge PHP 8.4.22 with mysqli, GD, mbstring, ZIP, OpenSSL and OPcache, plus MySQL 8.4.13. See the first lines of [start-local.ps1](start-local.ps1) for the executable paths. Adjust them for another installation. Reserve loopback ports 8088, 3318 and 10258. The PHP development server handles routing, so no shared Apache configuration or XAMPP installation is needed.
-2. From the repository root run `pwsh -File .\start-local.ps1`. The first launch downloads WordPress 7.2 and Elementor Free 4.4.3, initializes a separate MySQL data directory in `.local/db`, provisions a database user limited to `medibook_db`, generates configuration and creates the demo pages. Allow time for the initial downloads. Repeat the same command after restarting Windows.
+~~~powershell
+git clone https://github.com/mdsameerahmad/MediBook.git MediBook
+Set-Location MediBook
+pwsh -File .\start-local.ps1
+~~~
+
+1. For an existing checkout, skip cloning and run the last command from the MediBook root. Use PowerShell 7 with Git, Windows curl and tar available. The tested runtime is SiteForge PHP 8.4.22 with mysqli, GD, mbstring, ZIP, OpenSSL and OPcache, plus MySQL 8.4.13. See the first lines of [start-local.ps1](start-local.ps1) for the executable paths. Adjust them for another installation. Reserve loopback ports 8088, 3318 and 10258. The PHP development server handles routing, so no shared Apache configuration or XAMPP installation is needed.
+2. From the repository root run `pwsh -File .\start-local.ps1`. The first launch downloads WordPress 7.2, Elementor Free 4.4.3, ACF 6.8.13.1, Easy Appointments 4.0.7 and WP Mail SMTP 4.11.0, initializes a separate MySQL data directory in `.local/db`, provisions a database user limited to `medibook_db`, generates configuration and creates the demo pages. Allow time for the initial downloads. Repeat the same command after restarting Windows.
 3. Open [the homepage](http://127.0.0.1:8088/) or [WordPress Admin](http://127.0.0.1:8088/wp-admin/). The generated login is in `.local/admin.txt`. The private database administrator password is in `.local/root.txt`. Keep these files local and restrict filesystem access. The web root is only `wordpress/`. Never expose this development server to the network.
 4. Confirm Settings → Reading uses Home, Permalinks uses Post name, and Appearance shows MediBook. The site uses Asia/Kolkata time. Scheduled WP-Cron requests are disabled for local development. The launcher starts hidden processes and leaves them running. They stop with Windows. Keep the data directory and configuration together across restarts.
 
@@ -29,7 +44,7 @@ The five stock photos show models. Sources on Pexels are [consultation](https://
 - [scripts/router.php](scripts/router.php) passes assets and admin requests through to PHP's server and routes public permalinks to WordPress. [scripts/install.php](scripts/install.php) performs CLI setup. [scripts/pages.php](scripts/pages.php) seeds the Elementor layouts once.
 - [The classic theme](wordpress/wp-content/themes/medibook) uses the template hierarchy's fallback `index.php`. Its Loop calls `have_posts()`, `the_post()` and `the_content()`. The last function applies the filters that allow Elementor to render the page. `wp_head()`, `wp_body_open()` and `wp_footer()` provide plugin integration points.
 - HTML5 landmarks, native details/summary controls and a skip link support keyboard navigation. CSS Grid and Flexbox adapt the layouts. The stylesheet respects reduced motion. JavaScript uses WordPress's jQuery to toggle the mobile menu, synchronize aria-expanded and restore focus on Escape.
-- Git tracks the theme, custom plugin paths prefixed with medibook-, reproducible scripts and documentation. GitHub is the intended remote. Core, vendor plugins, uploads, local credentials and database files are excluded.
+- Git tracks the theme, custom plugin paths prefixed with medibook-, reproducible scripts and documentation. GitHub stores the published main branch. Node.js, Playwright and Lighthouse are development tools for browser testing. The PHP application runs without Node. Core, vendor plugins, uploads, local credentials and database files are excluded.
 
 ### Hooks and shortcodes
 
@@ -72,14 +87,33 @@ FROM wp_posts p JOIN wp_postmeta m ON m.post_id = p.ID
 WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 ```
 
+## Follow an appointment through the system
+
+1. [clinic.php](wordpress/wp-content/plugins/medibook-clinic/clinic.php) registers the editor fields. A page in wp_posts owns its doctor fields in wp_postmeta. On admin publication, [scheduling.php](wordpress/wp-content/plugins/medibook-clinic/scheduling.php) maps the page to wp_ea_staff via mb_worker. One connection in wp_ea_connections links the worker, location, service and default working hours. The administrator edits it in Appointments → Connections.
+2. [schedule.php](scripts/schedule.php) creates the initial wp_ea_locations clinic and wp_ea_services consultation and stores their IDs in wp_options under mb_schedule. wp_ea_options holds scheduling preferences. The public form uses dates from today through 30 days ahead in Asia/Kolkata.
+3. [The booking handler](wordpress/wp-content/plugins/medibook-clinic/booking.php) receives a doctor and date by GET and asks Easy Appointments for open times. A second form posts a radio value and a doctor/date nonce. PHP validates scalar formats, resolves the worker from the published page and acquires a worker-specific MySQL lock.
+4. The handler checks capacity again, calculates an end time and creates a confirmed wp_ea_appointments row. A failed check returns an error. A successful row supplies the receipt ID. The finally block releases the lock. A staff cancellation changes the status, releasing that time for future visits.
+5. The mb_confirmed action invokes wp_mail. WP Mail SMTP connects to [the loopback capture server](scripts/inbox.php). It saves one .eml locally and never relays it. An email failure leaves the database booking intact.
+
+For a read-only demonstration, compare the latest references to Appointments in admin. Avoid selecting personal fields.
+
+~~~sql
+SELECT a.id, s.name AS doctor, a.date, a.start, a.end, a.status
+FROM wp_ea_appointments AS a
+JOIN wp_ea_staff AS s ON s.id = a.worker
+ORDER BY a.id DESC LIMIT 5;
+~~~
+
 ## Plugin inventory
 
 - [Elementor Free 4.4.3](docs/plugins/elementor.md) is active. It supplies visual section ordering, responsive containers and reusable shortcode widgets on every demo page. The guide covers configuration, internal data flow and editing.
-- WordPress bundled Akismet 5.7.2 and Hello Dolly 1.7.2. Both remain inactive and unconfigured. Akismet can check comments for spam through its service. Hello Dolly demonstrates an admin hook by showing a lyric. Neither has a role in the clinic UI.
+- WordPress bundled [Akismet 5.7.2](docs/plugins/akismet.md) and [Hello Dolly 1.7.2](docs/plugins/hello-dolly.md). Both remain inactive and unconfigured. Akismet can check comments for spam through its service. Hello Dolly demonstrates an admin hook by showing a lyric. Neither has a role in the clinic UI.
 
 - [Advanced Custom Fields Free 6.8.13.1](docs/plugins/advanced-custom-fields.md) supplies editable doctor fields in Pages. The custom [MediBook Clinic plugin](wordpress/wp-content/plugins/medibook-clinic/clinic.php) registers the field group, loads the directory and renders ordinary profile pages. Run start-local.ps1 to apply the one-time data migration.
 
 - [Easy Appointments Free 4.0.7](docs/plugins/easy-appointments.md) provides worker schedules, slot lookup and reservation management. The clinic plugin uses a worker lock and checks availability again on POST. Open Appointments in admin to review or cancel a booking. Publish a doctor page as an administrator. The clinic plugin creates a worker and a default schedule on save. Adjust hours under Appointments → Connections. Existing schedules survive subsequent profile edits.
+
+- [MediBook Clinic 2.0](docs/plugins/medibook-clinic.md) connects the four active third-party plugins to the theme using WordPress hooks. It owns schedule creation, booking validation and notification dispatch.
 
 ### Local confirmation emails
 
@@ -116,6 +150,14 @@ git ls-remote origin refs/heads/main
 ```
 
 Compare both hashes. If GitHub reports 403, check the account's write access to [MediBook](https://github.com/mdsameerahmad/MediBook). Preserve local commits and retry after authorization. Never force-push.
+
+## Known limitations
+
+- This local portfolio uses a fixed fictional visitor. It has no patient authentication, external delivery or production privacy infrastructure. The single-process PHP development server can queue requests.
+- The public worker lock coordinates MediBook submissions. Administrative overrides and direct writes are outside that protection. Staff should check existing reservations before making manual changes.
+- The adapter depends on Easy Appointments 4.0.7 internals. Its bundled DI library logs PHP 8.4 deprecations privately. The site keeps error reporting enabled and hides notices from visitors.
+- Use unique top-level profile slugs and consistent department names. Renaming a page does not rename the staff record. Unpublishing hides it while preserving scheduling history. Edit worker names and hours in Easy Appointments.
+- Reproduce intentional Elementor layout edits in the seed for a new installation. Keep the live database private. The demo deliberately discourages search indexing.
 
 ## Interview questions
 

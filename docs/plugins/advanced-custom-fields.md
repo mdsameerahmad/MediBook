@@ -16,3 +16,9 @@ echo esc_html(get_field('mb_fee', $id));
 ~~~
 
 The directory itself has no scheduling side effects. Do not use personal information in profile fields.
+
+## Interview questions
+
+**Why read raw metadata on the frontend?** The fields are simple strings and numbers. The plugin escapes the values at output and avoids field formatting overhead.
+
+**Which hook creates schedules?** [scheduling.php](../../wordpress/wp-content/plugins/medibook-clinic/scheduling.php) registers acf/save_post at priority 20 and wp_after_insert_post. The first reads saved ACF values. The second covers an existing draft being published.

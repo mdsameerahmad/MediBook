@@ -1,6 +1,8 @@
 /*
 !/.gitignore
 !/README.md
+!/INTERVIEW_PREPARATION.md
+!/DEMO_SCRIPT.md
 !/docs/
 !/scripts/
 !/start-local.ps1

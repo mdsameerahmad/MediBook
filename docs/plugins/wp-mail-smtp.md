@@ -15,3 +15,13 @@ After a successful wp_ea_appointments insert, mb_reserve releases the worker loc
 ## Test
 
 Run node scripts/booking.cjs. The script checks for exactly one new message matching the receipt after a successful booking and a rejected replay. For a manual test compare the receipt number to the subject in the newest .eml. If capture fails, check .local/inbox.log, the listener port and the active plugin list. Restart the launcher before testing again. No external delivery is configured.
+
+## Interview questions
+
+**How does booking reach the transport?** [The confirmation listener](../../wordpress/wp-content/plugins/medibook-clinic/mail.php) runs after the insert and calls:
+
+~~~php
+$GLOBALS['mb_captured']=wp_mail('visitor@medibook.example',"MediBook appointment #$id confirmed",$body);
+~~~
+
+**How do you prove delivery in this environment?** Match the receipt number with a new .eml in the local inbox. A successful wp_mail return alone cannot demonstrate external delivery.

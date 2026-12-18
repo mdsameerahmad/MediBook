@@ -23,3 +23,13 @@ Visit Doctors → Dr. Maya Shah → Book Appointment. Pick next Monday and an op
 Run `node scripts/booking.cjs` with the browser dependencies described in README. It creates one real demo row, retries the same request, and checks slot removal. Cancel that demo row afterward. Two separate PHP processes racing for the same worker and time must return one positive ID and one zero.
 
 During first activation 4.0.7 can probe tables before creating them. PHP 8.4 also logs implicit nullable parameter deprecations from its bundled DI library. The plugin is pinned and vendor code is unmodified.
+
+## Interview questions
+
+**Where is the availability check?** [booking.php](../../wordpress/wp-content/plugins/medibook-clinic/booking.php) calls the installed plugin directly:
+
+~~~php
+$slots=$logic->get_open_slots($schedule['location'],$schedule['service'],$worker,$date);
+~~~
+
+**Why use the plugin if the public form is custom?** Connections, capacity and the reservation dashboard come from the plugin. The custom form keeps the identity synthetic and validates the submission under a worker lock.
