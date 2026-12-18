@@ -39,6 +39,10 @@ if (!is_blog_installed()) {
     $pw = wp_generate_password(24,false);
     file_put_contents(dirname(__DIR__).'/.local/admin.txt',"clinicadmin\n".$pw);
     wp_install('MediBook','clinicadmin','admin@medibook.example',false,'',$pw);
+    foreach (['sample-page'=>'page','hello-world'=>'post'] as $slug=>$type) {
+        $sample=get_page_by_path($slug,OBJECT,$type);
+        if ($sample) wp_update_post(['ID'=>$sample->ID,'post_status'=>'draft']);
+    }
 }
 wp_installing(false);
 wp_set_current_user(1);

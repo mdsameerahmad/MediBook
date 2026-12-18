@@ -24,6 +24,6 @@ if (!(Get-NetTCPConnection -LocalPort 3318 -State Listen -ErrorAction SilentlyCo
 & $php scripts/install.php
 if ($LASTEXITCODE) {throw "Installation failed"}
 if (!(Get-NetTCPConnection -LocalPort 8088 -State Listen -ErrorAction SilentlyContinue)) {
-    Start-Process $php -ArgumentList '-S 127.0.0.1:8088 -t wordpress scripts/router.php' -WindowStyle Hidden -RedirectStandardError .local/server.log
+    Start-Process $php -ArgumentList '-d zend_extension=opcache -d opcache.enable_cli=1 -d opcache.revalidate_freq=0 -S 127.0.0.1:8088 -t wordpress scripts/router.php' -WindowStyle Hidden -RedirectStandardError .local/server.log
 }
 Write-Host 'http://127.0.0.1:8088/'
