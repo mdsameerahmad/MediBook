@@ -1,0 +1,52 @@
+<?php defined('ABSPATH') || exit;
+$team=mb_team();
+if ($part==='hero'): ?>
+<div class="hero"><div class="wrap split">
+<div><small>Multispecialty clinic</small>
+<h1>Good health<br>starts <em>here.</em></h1>
+<p>Find the right specialist for you and your family, with personal care every step of the way.</p>
+<div class="actions"><?= mb_book() ?><a href="<?= mb_url('doctors') ?>">Meet our doctors <?= mb_icon('arrow') ?></a></div></div>
+<div class="portrait"><img src="<?= mb_photo(5215017) ?>" alt="Doctor talking with a patient">
+<div class="hours"><?= mb_icon('clock') ?><div><strong>Clinic hours</strong><br>Mon – Sat · 9 am – 6 pm</div></div></div>
+</div></div>
+<?php elseif ($part==='departments' || $part==='doctors'): ?>
+<div class="cards"><?php foreach ($team as $slug=>[$name,$dept,$photo,$icon,$degree,$years,$desc]):
+if ($part==='departments'): ?>
+<a class="card dept" href="<?= mb_url('departments').'#'.$slug ?>"><?= mb_icon($icon) ?><h3><?= $dept ?></h3><?= mb_icon('arrow') ?></a>
+<?php else: ?>
+<a class="card doc" href="<?= mb_url($slug) ?>"><img loading="lazy" src="<?= mb_photo($photo) ?>" alt=""><div><h3>Dr. <?= $name ?></h3><?= $dept ?> · <?= $years ?> years<br><b>View profile →</b></div></a>
+<?php endif; endforeach; ?></div>
+<?php elseif ($part==='directory'): ?>
+<div class="wrap block"><?php foreach ($team as $slug=>[$name,$dept,$photo,$icon,$degree,$years,$desc]): ?>
+<article class="listing" id="<?= $slug ?>"><?= mb_icon($icon) ?><div><h2><?= $dept ?></h2><p><?= $desc ?></p>
+<a href="<?= mb_url($slug) ?>">Meet Dr. <?= $name ?> →</a></div></article>
+<?php endforeach; ?></div>
+<?php elseif (isset($team[$part]) || $part==='about'):
+$about=$part==='about';
+if (!$about) [$name,$dept,$photo,$icon,$degree,$years,$desc]=$team[$part]; ?>
+<div class="wrap block split"><img class="bio" src="<?= mb_photo($about?5214958:$photo) ?>" alt="">
+<div><?php if($about): ?><small>About our clinic</small><h2>One clinic for the whole family</h2>
+<p>MediBook brings heart care, pediatrics and dermatology together in one neighborhood clinic. Our team makes time to listen, explain your options and plan follow-up visits with you.</p>
+<a href="<?= mb_url('departments') ?>">Explore departments →</a>
+<?php else: ?><small><?= $dept ?></small><h2><?= $degree ?></h2>
+<p><?= $years ?> years of experience · ₹800 consultation</p><p><?= $desc ?></p><?= mb_book() ?>
+<?php endif; ?></div></div>
+<?php elseif ($part==='services'): ?>
+<div class="cards"><?php foreach(['Specialist consultations'=>'Discuss a concern one-on-one with a doctor in the relevant department.','Preventive checkups'=>'Review routine health checks for your age and family history.','Follow-up visits'=>'Meet your doctor again to review progress and discuss next steps.'] as $title=>$copy): ?>
+<div><h3><?= $title ?></h3><p><?= $copy ?></p></div><?php endforeach; ?></div>
+<?php elseif ($part==='process'): ?>
+<ol class="cards"><li>Choose a department</li><li>Pick your doctor</li><li>Select a time and confirm</li></ol>
+<p>Online scheduling is coming soon. This demo accepts no reservations or patient details.</p>
+<a href="<?= mb_url('doctors') ?>">Browse doctors →</a>
+<?php elseif ($part==='stories'): ?>
+<p>Fictional testimonials for this portfolio demo</p>
+<div class="cards"><?php foreach(['Asha'=>'I found a heart specialist and checked the consultation fee in a minute.','Neil'=>'Our pediatrician took time to answer my daughter’s questions first.','Riya'=>'I knew where to go and what to bring before I left home.'] as $who=>$quote): ?><blockquote>“<?= $quote ?>”<br><b>— <?= $who ?></b></blockquote><?php endforeach; ?></div>
+<?php elseif ($part==='faq'): ?>
+<?php foreach(['Can I book a visit here?'=>'Online booking is unavailable in this demo. No appointment can be reserved.','Where can I see consultation fees?'=>'Open Doctors and select a profile to see the consultation fee and qualifications.','Is the clinic open on weekends?'=>'Our example schedule includes Saturdays from 9 am to 6 pm. Sundays are closed.'] as $q=>$answer): ?>
+<details><summary><?= $q ?></summary><p><?= $answer ?></p></details><?php endforeach; ?>
+<?php elseif ($part==='contact'): ?>
+<div class="wrap block"><small>Fictional clinic details</small><h2>Contact our team</h2><div class="cards">
+<div><h3>Visit</h3>18 Willow Lane, Demo Park, Pune</div>
+<div><h3>Opening hours</h3>Monday – Saturday, 9 am – 6 pm IST</div>
+<div><h3>Reception</h3>hello@medibook.example<br>+91 00000 00000</div></div><p>Demo only. Please do not send personal or medical information.</p></div>
+<?php endif; ?>
