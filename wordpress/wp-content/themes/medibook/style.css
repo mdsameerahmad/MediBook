@@ -109,3 +109,18 @@ button.btn{border:none;font:600 16px/1.6 "Segoe UI",sans-serif;cursor:pointer}
 .reserve input:checked+span{background:var(--sea);color:white}
 .reserve input:focus-visible+span{outline:3px solid var(--ink)}
 @media(max-width:850px){.schedule{grid-template-columns:100%}.reserve fieldset{padding:12px}.reserve span{padding:10px 14px}}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.doc{display:flex;flex-direction:column}
+.doc div{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.doc b{margin-top:auto;padding-top:16px}
+.schedule button:disabled,.reserve button:disabled{cursor:wait;background:#395a66}
+.reserve input{margin:0;inset:0}
+[role=alert]{padding:16px;border-left:4px solid #a83732;color:#842423;background:#fff3f1}
+@media(min-width:680px) and (max-width:800px){
+.doctors .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.elementor .doc img{height:205px}
+.doc div{padding:14px;font-size:15px}
+.doc h3{font-size:18px;min-height:42px}
+}
+@media(max-width:679px){.elementor .doc img{height:clamp(270px,72vw,420px)}}

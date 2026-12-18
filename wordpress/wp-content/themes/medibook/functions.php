@@ -6,8 +6,14 @@ add_action('after_setup_theme',function(){
 });
 add_action('wp_enqueue_scripts',function(){
     wp_enqueue_style('medibook',get_stylesheet_uri(),[],filemtime(get_stylesheet_directory().'/style.css'));
-    wp_enqueue_script('medibook',get_theme_file_uri('site.js'),['jquery'],'1',true);
+    wp_enqueue_script('medibook',get_theme_file_uri('site.js'),['jquery'],filemtime(get_stylesheet_directory().'/site.js'),true);
 },100);
+add_action('wp_head',function(){
+    if(!is_page()) return;
+    $description=is_front_page() ? 'Explore the fictional MediBook clinic in Pune, compare specialists and reserve a demo appointment.' :
+        get_the_title().' at MediBook Clinic. Explore specialties, check consultation fees and book a fictional visit in Pune.';
+    echo '<meta name="description" content="'.esc_attr(wp_strip_all_tags($description)).'">';
+});
 add_filter('elementor/frontend/print_google_fonts','__return_false');
 
 function mb_url($slug=''){
@@ -16,7 +22,7 @@ function mb_url($slug=''){
 function mb_photo($id){
     if(!is_numeric($id)) return esc_url($id);
     $id=$id ?: 5214958;
-    return esc_url(get_theme_file_uri("images/$id.jpg"));
+    return esc_url(get_theme_file_uri("images/$id.webp"));
 }
 function mb_icon($name){
     $lines = [

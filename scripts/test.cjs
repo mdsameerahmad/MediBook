@@ -13,9 +13,11 @@ const assert = require('node:assert/strict');
  for(const width of [1440,390,768,1024]){
  await page.setViewportSize({width,height:960});
  for(const url of pages){
- if(width>=768 && width<1440 && url!==root)continue;
+ if(width===1024 && url!==root)continue;
  const r=await page.goto(url,{timeout:60000});
  assert.equal(r.status(),200);
+ assert.equal(await page.locator('header.top,footer').count(),2);
+ assert.equal(await page.locator('h1').count(),1);
  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
  await page.waitForTimeout(250);
  await page.evaluate(()=>window.scrollTo(0,0));

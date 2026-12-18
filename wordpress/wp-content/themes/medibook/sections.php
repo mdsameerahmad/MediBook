@@ -1,5 +1,5 @@
 <?php defined('ABSPATH') || exit;
-$team=mb_team();
+$team=in_array($part,['hero','about','faq','stories','services','contact','process'],true) ? [] : mb_team();
 $current=get_post_field('post_name',get_the_ID());
 if($part==='profile' || isset($team[$part])) $part=$current;
 $groups=[];
@@ -10,7 +10,7 @@ if ($part==='hero'): ?>
 <h1>Good health<br>starts <em>here.</em></h1>
 <p>Find the right specialist for you and your family, with personal care every step of the way.</p>
 <div class="actions"><?= mb_book() ?><a href="<?= mb_url('doctors') ?>">Meet our doctors <?= mb_icon('arrow') ?></a></div></div>
-<div class="portrait"><img src="<?= mb_photo(5215017) ?>" alt="Doctor talking with a patient">
+<div class="portrait"><img fetchpriority="high" src="<?= mb_photo(5215017) ?>" alt="Doctor talking with a patient">
 <div class="hours"><?= mb_icon('clock') ?><div><strong>Clinic hours</strong><br>Mon – Sat · 9 am – 6 pm</div></div></div>
 </div></div>
 <?php elseif ($part==='departments' || $part==='doctors'): ?>
@@ -18,7 +18,7 @@ if ($part==='hero'): ?>
 if ($part==='departments'): if(isset($seen[$dept])) continue; $seen[$dept]=true; ?>
 <a class="card dept" href="<?= mb_url('departments').'#'.esc_attr(sanitize_title($dept)) ?>"><?= mb_icon($icon) ?><h3><?= $dept ?></h3><?= mb_icon('arrow') ?></a>
 <?php else: ?>
-<a class="card doc" href="<?= esc_url($team[$slug][8]) ?>"><img loading="lazy" src="<?= mb_photo($photo) ?>" alt=""><div><h3>Dr. <?= $name ?></h3><?= $dept ?> · <?= $years ?> years<br><b>View profile →</b></div></a>
+<a class="card doc" href="<?= esc_url($team[$slug][8]) ?>"><img loading="<?= is_front_page()?'lazy':'eager' ?>" src="<?= mb_photo($photo) ?>" alt=""><div><h3>Dr. <?= $name ?></h3><?= $dept ?> · <?= $years ?> years<br><b>View profile →</b></div></a>
 <?php endif; endforeach; ?></div>
 <?php elseif ($part==='directory'): ?>
 <div class="wrap block"><?php foreach ($groups as $dept=>$members): $icon=reset($members)[3]; ?>
@@ -28,7 +28,7 @@ if ($part==='departments'): if(isset($seen[$dept])) continue; $seen[$dept]=true;
 <?php elseif (isset($team[$part]) || $part==='about'):
 $about=$part==='about';
 if (!$about) [$name,$dept,$photo,$icon,$degree,$years,$desc]=$team[$part]; ?>
-<div class="wrap block split"><img class="bio" src="<?= mb_photo($about?5214958:$photo) ?>" alt="">
+<div class="wrap block split"><img class="bio" fetchpriority="high" src="<?= mb_photo($about?5214958:$photo) ?>" alt="">
 <div><?php if($about): ?><small>About our clinic</small><h2>One clinic for the whole family</h2>
 <p>MediBook brings heart care, pediatrics and dermatology together in one neighborhood clinic. Our team makes time to listen, explain your options and plan follow-up visits with you.</p>
 <a href="<?= mb_url('departments') ?>">Explore departments →</a>

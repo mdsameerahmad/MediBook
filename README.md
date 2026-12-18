@@ -87,6 +87,10 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 See the [security and compatibility review](docs/REVIEW.md) for validation, permissions, debugging and the limits of the public reservation lock.
 
+## Performance and layout
+
+[Before-and-after Lighthouse measurements](docs/PERFORMANCE.md) cover four routes. Final mobile performance scores were 93 for Home, 94 for Doctors, 95 for Dr. Maya Shah and 90 for Book Appointment. Booking declined by one point. Accessibility and best practices scored 100 on all four routes. CLS was zero throughout. The site serves WebP copies of the demo photos and retains the original photos as source assets.
+
 ## Test and publish
 
 With Node.js and Chrome installed, run the optional development checks from the repository root.
@@ -97,7 +101,7 @@ node scripts/test.cjs
 node scripts/booking.cjs
 ```
 
-The booking check creates one synthetic reservation. Cancel it in Appointments after checking the matching email. The site test follows internal page URLs, checks HTTP status, Elementor widgets, headings, horizontal overflow, mobile menu interaction, FAQ clicks and browser errors. It visits all nine pages at 1440 and 390 pixels, plus Home at 768 and 1024. Inspect screenshots and PHP logs under .local. Check the authenticated editor separately via Pages → Home → Edit with Elementor.
+The booking check creates one synthetic reservation. Cancel it in Appointments after checking the matching email. The site test follows internal page URLs, checks HTTP status, Elementor widgets, headings, horizontal overflow, mobile menu interaction, FAQ clicks and browser errors. It visits all nine pages at 1440 and 390 pixels, all nine again at 768 and Home at 1024. Inspect screenshots and PHP logs under .local. Check the authenticated editor separately via Pages → Home → Edit with Elementor.
 
 Before each change, inspect `git status -sb`, `git remote -v` and `git fetch origin`. Reconcile upstream commits before publishing. For example, after testing a theme change run the following commands.
 
