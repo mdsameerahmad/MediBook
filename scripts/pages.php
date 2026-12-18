@@ -5,7 +5,7 @@ require_once get_theme_file_path('functions.php');
 if (get_option('medibook_seeded')) return;
 $sections=['hero'=>'','departments'=>'Explore departments','doctors'=>'Featured doctors','services'=>'Care at our clinic','process'=>'How booking will work','stories'=>'Patient stories','faq'=>'Frequently asked questions','contact'=>''];
 $pages=['home'=>['Home',$sections],'about-us'=>['About Us',['about'=>'']],'departments'=>['Departments',['directory'=>'']],'doctors'=>['Doctors',['doctors'=>'Our specialists']],'book-appointment'=>['Book Appointment',['process'=>'Online booking is currently unavailable']],'contact-us'=>['Contact Us',['contact'=>'']]];
-foreach(mb_team() as $slug=>$doctor) $pages[$slug]=['Dr. '.$doctor[0],[$slug=>'']];
+foreach(mb_examples() as $slug=>$doctor) $pages[$slug]=['Dr. '.$doctor[0],[$slug=>'']];
 function mb_widget($type,$settings){
     return ['id'=>bin2hex(random_bytes(4)),'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[]];
 }
@@ -34,4 +34,3 @@ foreach($pages as $slug=>[$title,$parts]){
 }
 flush_rewrite_rules(false);
 update_option('medibook_seeded',1);
-

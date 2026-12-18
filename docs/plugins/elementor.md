@@ -9,7 +9,7 @@ The free edition provides responsive Flexbox Containers, Heading and Shortcode w
 1. Run `start-local.ps1` under PowerShell 7. The script extracts the versioned plugin package into `wordpress/wp-content/plugins/elementor`. The CLI installer calls `activate_plugin('elementor/elementor.php')`.
 2. In Plugins, confirm Elementor is active. In Elementor settings, keep Pages enabled. Default colors and typography are disabled through `elementor_disable_color_schemes` and `elementor_disable_typography_schemes`. The theme filters Google Fonts off and uses system fonts.
 3. Open Pages → Home → Edit with Elementor. The Structure panel should contain eight top-level containers. Select the Departments heading and edit its Title. Use responsive mode to inspect alignment and spacing. Update to save or exit without saving to keep the seed.
-4. To reuse a section, copy its container into another page or insert a Shortcode widget with `[medibook section="doctors"]`. Use the CSS classes `mb-panel inset` on a full-width parent for the constrained layout. The same PHP renderer serves every instance. Change the roster in the theme's `mb_team()` function. Editing a shortcode widget changes its reference, not its PHP output.
+4. To reuse a section, copy its container into another page or insert a Shortcode widget with `[medibook section="doctors"]`. Use the CSS classes `mb-panel inset` on a full-width parent for the constrained layout. The same PHP renderer serves every instance. Edit roster data through [ACF in Pages](advanced-custom-fields.md). Editing a shortcode widget changes its reference, not its PHP output.
 
 ## What is saved
 

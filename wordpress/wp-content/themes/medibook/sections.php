@@ -1,5 +1,9 @@
 <?php defined('ABSPATH') || exit;
 $team=mb_team();
+$current=get_post_field('post_name',get_the_ID());
+if($part==='profile' || isset($team[$part])) $part=$current;
+$groups=[];
+foreach($team as $key=>$entry) $groups[$entry[1]][$key]=$entry;
 if ($part==='hero'): ?>
 <div class="hero"><div class="wrap split">
 <div><small>Multispecialty clinic</small>
@@ -10,16 +14,16 @@ if ($part==='hero'): ?>
 <div class="hours"><?= mb_icon('clock') ?><div><strong>Clinic hours</strong><br>Mon – Sat · 9 am – 6 pm</div></div></div>
 </div></div>
 <?php elseif ($part==='departments' || $part==='doctors'): ?>
-<div class="cards"><?php foreach ($team as $slug=>[$name,$dept,$photo,$icon,$degree,$years,$desc]):
-if ($part==='departments'): ?>
-<a class="card dept" href="<?= mb_url('departments').'#'.$slug ?>"><?= mb_icon($icon) ?><h3><?= $dept ?></h3><?= mb_icon('arrow') ?></a>
+<div class="cards"><?php $seen=[]; foreach ($team as $slug=>[$name,$dept,$photo,$icon,$degree,$years,$desc]):
+if ($part==='departments'): if(isset($seen[$dept])) continue; $seen[$dept]=true; ?>
+<a class="card dept" href="<?= mb_url('departments').'#'.esc_attr(sanitize_title($dept)) ?>"><?= mb_icon($icon) ?><h3><?= $dept ?></h3><?= mb_icon('arrow') ?></a>
 <?php else: ?>
-<a class="card doc" href="<?= mb_url($slug) ?>"><img loading="lazy" src="<?= mb_photo($photo) ?>" alt=""><div><h3>Dr. <?= $name ?></h3><?= $dept ?> · <?= $years ?> years<br><b>View profile →</b></div></a>
+<a class="card doc" href="<?= esc_url($team[$slug][8]) ?>"><img loading="lazy" src="<?= mb_photo($photo) ?>" alt=""><div><h3>Dr. <?= $name ?></h3><?= $dept ?> · <?= $years ?> years<br><b>View profile →</b></div></a>
 <?php endif; endforeach; ?></div>
 <?php elseif ($part==='directory'): ?>
-<div class="wrap block"><?php foreach ($team as $slug=>[$name,$dept,$photo,$icon,$degree,$years,$desc]): ?>
-<article class="listing" id="<?= $slug ?>"><?= mb_icon($icon) ?><div><h2><?= $dept ?></h2><p><?= $desc ?></p>
-<a href="<?= mb_url($slug) ?>">Meet Dr. <?= $name ?> →</a></div></article>
+<div class="wrap block"><?php foreach ($groups as $dept=>$members): $icon=reset($members)[3]; ?>
+<article class="listing" id="<?= esc_attr(sanitize_title($dept)) ?>"><?= mb_icon($icon) ?><div><h2><?= $dept ?></h2><?php foreach($members as $slug=>[$name,,,,,,$desc]): ?><p><?= $desc ?></p>
+<a href="<?= esc_url($team[$slug][8]) ?>">Meet Dr. <?= $name ?> →</a><?php endforeach; ?></div></article>
 <?php endforeach; ?></div>
 <?php elseif (isset($team[$part]) || $part==='about'):
 $about=$part==='about';
@@ -29,7 +33,7 @@ if (!$about) [$name,$dept,$photo,$icon,$degree,$years,$desc]=$team[$part]; ?>
 <p>MediBook brings heart care, pediatrics and dermatology together in one neighborhood clinic. Our team makes time to listen, explain your options and plan follow-up visits with you.</p>
 <a href="<?= mb_url('departments') ?>">Explore departments →</a>
 <?php else: ?><small><?= $dept ?></small><h2><?= $degree ?></h2>
-<p><?= $years ?> years of experience · ₹800 consultation</p><p><?= $desc ?></p><?= mb_book() ?>
+<p><?= $years ?> years of experience · ₹<?= $team[$part][7] ?> consultation</p><p><?= $desc ?></p><?= mb_book() ?>
 <?php endif; ?></div></div>
 <?php elseif ($part==='services'): ?>
 <div class="cards"><?php foreach(['Specialist consultations'=>'Discuss a concern one-on-one with a doctor in the relevant department.','Preventive checkups'=>'Review routine health checks for your age and family history.','Follow-up visits'=>'Meet your doctor again to review progress and discuss next steps.'] as $title=>$copy): ?>

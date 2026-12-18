@@ -1,6 +1,6 @@
 # MediBook — Doctor Appointment Booking Website
 
-MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Phase 1 covers discovery and the complete public frontend. The booking page explains the intended journey and clearly states that reservations are unavailable. No patient forms or appointment records exist.
+MediBook is a fictional outpatient clinic for a WordPress developer interview. Visitors can compare specialties, find a doctor and check fees before a visit. Phase 2 adds administrator-managed doctor profiles and department groups. The booking page explains the intended journey and clearly states that reservations are unavailable. No patient forms or appointment records exist.
 
 ## Run locally on Windows
 
@@ -51,7 +51,7 @@ add_shortcode('medibook',function($args){
 });
 ```
 
-For example, `[medibook section="departments"]` outputs specialty links. Home also uses hero, doctors, services, process, stories, faq and contact. About uses about, Departments uses directory, and profiles use a doctor slug such as claire-bennett. The section value selects a known branch inside a fixed PHP file. The theme uses `home_url()` and `esc_url()` for links. Doctor information comes from a fixed PHP array in functions.php. When adding editable fields later, validate on write and escape each value for its HTML context.
+For example, `[medibook section="departments"]` outputs specialty links. Home also uses hero, doctors, services, process, stories, faq and contact. About uses about, Departments uses directory, and profiles use a doctor slug such as claire-bennett. The section value selects a known branch inside a fixed PHP file. The theme uses `home_url()` and `esc_url()` for links. The theme uses mb_examples() only for bootstrapping. MediBook Clinic queries published doctor pages, reads their metadata and escapes each field for display.
 
 ### Database map
 
@@ -74,12 +74,14 @@ WHERE p.post_type = 'page' AND m.meta_key = '_elementor_data';
 
 ## Plugin inventory
 
-- [Elementor Free 4.4.3](docs/plugins/elementor.md) is the only active plugin. It supplies visual section ordering, responsive containers and reusable shortcode widgets on every demo page. The guide covers configuration, internal data flow and editing.
+- [Elementor Free 4.4.3](docs/plugins/elementor.md) is active. It supplies visual section ordering, responsive containers and reusable shortcode widgets on every demo page. The guide covers configuration, internal data flow and editing.
 - WordPress bundled Akismet 5.7.2 and Hello Dolly 1.7.2. Both remain inactive and unconfigured. Akismet can check comments for spam through its service. Hello Dolly demonstrates an admin hook by showing a lyric. Neither has a role in the clinic UI.
+
+- [Advanced Custom Fields Free 6.8.13.1](docs/plugins/advanced-custom-fields.md) supplies editable doctor fields in Pages. The custom [MediBook Clinic plugin](wordpress/wp-content/plugins/medibook-clinic/clinic.php) registers the field group, loads the directory and renders ordinary profile pages. Run start-local.ps1 to apply the one-time data migration.
 
 ### Deferred integrations
 
-Advanced Custom Fields is planned for editable qualifications, experience, fees and departments. Easy Appointments is planned for service schedules, reservation management and slot conflict checks. WP Mail SMTP is planned for authenticated delivery of confirmation emails through WordPress mail. None is installed or tested. Add individual guides under docs/plugins when each is implemented. Verify free edition capabilities and concurrency behavior at that stage.
+Easy Appointments is planned for service schedules, reservation management and slot conflict checks. WP Mail SMTP is planned for authenticated delivery of confirmation emails through WordPress mail. None is installed or tested. Add individual guides under docs/plugins when each is implemented. Verify free edition capabilities and concurrency behavior at that stage.
 
 ## Test and publish
 
@@ -116,4 +118,4 @@ Compare both hashes. If GitHub reports 403, check the account's write access to 
 
 **How would you avoid double booking?** Recheck availability on the server and make reservation creation atomic. Test two simultaneous requests for the same slot before enabling reservations. A disabled button alone cannot protect a shared resource.
 
-**What remains outside Phase 1?** Dynamic doctor management, department queries, live availability, duplicate prevention, reservations, confirmations and mail delivery. The local demo has no infrastructure for handling real patient information.
+**What remains outside Phase 1?** Live availability, duplicate prevention, reservations, confirmations and mail delivery. The local demo has no infrastructure for handling real patient information.

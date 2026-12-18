@@ -14,6 +14,8 @@ function mb_url($slug=''){
     return esc_url(home_url('/'.($slug ? $slug.'/' : '')));
 }
 function mb_photo($id){
+    if(!is_numeric($id)) return esc_url($id);
+    $id=$id ?: 5214958;
     return esc_url(get_theme_file_uri("images/$id.jpg"));
 }
 function mb_icon($name){
@@ -29,6 +31,9 @@ function mb_icon($name){
     return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'.$lines[$name].'"/></svg>';
 }
 function mb_team(){
+    return function_exists('mb_directory') ? mb_directory() : [];
+}
+function mb_examples(){
     return [
         'claire-bennett'=>['Claire Bennett','Cardiology',5215024,'heart','MD, Cardiology','14','Heart health, blood pressure and preventive consultations.'],
         'daniel-reed'=>['Daniel Reed','Pediatrics',8460094,'baby','MD, Pediatrics','18','Child development, routine checkups and family guidance.'],

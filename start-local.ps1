@@ -12,6 +12,7 @@ function Expand-Dependency($url,$name,$dest) {
 }
 if (!(Test-Path wordpress/wp-load.php)) {Expand-Dependency https://wordpress.org/wordpress-7.2.zip wp .}
 if (!(Test-Path wordpress/wp-content/plugins/elementor/elementor.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/elementor.4.4.3.zip el wordpress/wp-content/plugins}
+if (!(Test-Path wordpress/wp-content/plugins/advanced-custom-fields/acf.php)) {Expand-Dependency https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.13.1.zip acf wordpress/wp-content/plugins}
 $db="--datadir=""$PSScriptRoot\.local\db"""
 if (!(Test-Path .local/db)) {
     Start-Process $mysql -ArgumentList "--no-defaults $db --initialize-insecure" -WindowStyle Hidden -Wait
@@ -23,6 +24,8 @@ if (!(Get-NetTCPConnection -LocalPort 3318 -State Listen -ErrorAction SilentlyCo
 }
 & $php scripts/install.php
 if ($LASTEXITCODE) {throw "Installation failed"}
+& $php scripts/clinic.php
+if ($LASTEXITCODE) {throw "Clinic setup failed"}
 if (!(Get-NetTCPConnection -LocalPort 8088 -State Listen -ErrorAction SilentlyContinue)) {
     Start-Process $php -ArgumentList '-d zend_extension=opcache -d opcache.enable_cli=1 -d opcache.revalidate_freq=0 -S 127.0.0.1:8088 -t wordpress scripts/router.php' -WindowStyle Hidden -RedirectStandardError .local/server.log
 }
